@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CHI Summer 2027 questionnaire</title>
+<!--
+  CHI Summer 2027 student link, hosted OUTSIDE Google Apps Script.
+
+  Why: the script.google.com link shows "Sorry, unable to open the file at this time" when a
+  browser is signed in to more than one Google account. This page is a plain web page, so no
+  Google sign-in is involved. It asks the same three questions and sends them to the same
+  lookup script (its doPost), with no cookies, so it works no matter which Google accounts
+  the browser is signed in to.
+
+  Where it goes: any plain web host. For GitHub Pages, put this file in a repository as
+  index.html and turn on Pages. The address of that page is the new student link.
+
+  If the lookup is ever redeployed with a new /exec address, change API_URL below.
+-->
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; background: #f4f6f8; margin: 0; color: #1f2933; }
+  .card { max-width: 440px; margin: 32px auto; background: #fff; border-radius: 10px; padding: 24px; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+  h1 { font-size: 20px; margin: 0 0 6px; }
+  p { line-height: 1.45; }
+  label { display: block; font-size: 14px; margin: 14px 0 4px; }
+  input { width: 100%; box-sizing: border-box; font-size: 16px; padding: 10px; border: 1px solid #c3ccd5; border-radius: 6px; }
+  button, a.btn { display: block; width: 100%; box-sizing: border-box; margin-top: 18px; padding: 12px; font-size: 16px; border: 0; border-radius: 6px;
+    background: #1d4ed8; color: #fff; text-align: center; text-decoration: none; cursor: pointer; }
+  button[disabled] { background: #93a3c0; }
+  a.alt { display: block; margin-top: 14px; font-size: 14px; }
+  .msg { margin-top: 16px; padding: 12px; border-radius: 6px; background: #eef2ff; display: none; }
+  .small { font-size: 13px; color: #52606d; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>CHI Summer 2027 questionnaire</h1>
+  <p>Type your name and birth date as they are on your passport. We use them to open the questionnaire for your job.</p>
+  <form id="f">
+    <label for="first">First name</label>
+    <input id="first" autocomplete="given-name" required>
+    <label for="last">Last name</label>
+    <input id="last" autocomplete="family-name" required>
+    <label for="birth">Birth date</label>
+    <input id="birth" type="date" required>
+    <button id="b" type="submit">Find my questionnaire</button>
+  </form>
+  <div id="msg" class="msg"></div>
+  <a class="alt" id="alt" href="#">Open the general questionnaire instead</a>
+  <p class="small">This page does not save anything. Your answers are saved only when you submit the questionnaire.</p>
+</div>
+<script>
+// The lookup script's web app address (the personal-account deployment).
+var API_URL = 'https://script.google.com/macros/s/AKfycbx-h2C0m0Wjj0_SVuYuh_352H-vwXwizRGGiLUb8Dna5w86aqRSP2CxI_LSMm0A0MD1CQ/exec';
+// The Generic questionnaire, used when the lookup cannot be reached.
+var GENERAL_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfSOiVy_Qh9YCd_93QIrSmZEbsvgVqdzIXOcmU3kiAQCRJTnw/viewform';
+
+document.getElementById('alt').href = GENERAL_URL;
+
+function show(message, url) {
+  var b = document.getElementById('b');
+  b.disabled = false;
+  b.textContent = 'Find my questionnaire';
+  var m = document.getElementById('msg');
+  m.style.display = 'block';
+  m.textContent = '';
+  var p = document.createElement('p');
+  p.textContent = message;
+  m.appendChild(p);
+  if (url) {
+    var a = document.createElement('a');
+    a.className = 'btn';
+    a.href = url;
+    a.textContent = 'Open my questionnaire';
+    m.appendChild(a);
+  }
+}
+
+function fail() {
+  show('We could not check your details right now. Please try again in a minute, or open the general questionnaire.', GENERAL_URL);
+}
+
+document.getElementById('f').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var b = document.getElementById('b');
+  b.disabled = true;
+  b.textContent = 'Looking...';
+  var body = JSON.stringify({
+    first: document.getElementById('first').value,
+    last: document.getElementById('last').value,
+    birth: document.getElementById('birth').value
+  });
+  // credentials: 'omit' sends no Google cookies, so it does not matter which accounts the browser is signed in to.
+  // Content-Type text/plain keeps this a simple request that Apps Script accepts.
+  fetch(API_URL, { method: 'POST', credentials: 'omit', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      if (j && typeof j.message === 'string') show(j.message, j.url || '');
+      else fail();
+    })
+    .catch(fail);
+});
+</script>
+</body>
+</html>
