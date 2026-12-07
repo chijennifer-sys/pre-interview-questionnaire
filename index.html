@@ -28,7 +28,6 @@
   button, a.btn { display: block; width: 100%; box-sizing: border-box; margin-top: 18px; padding: 12px; font-size: 16px; border: 0; border-radius: 6px;
     background: #1d4ed8; color: #fff; text-align: center; text-decoration: none; cursor: pointer; }
   button[disabled] { background: #93a3c0; }
-  a.alt { display: block; margin-top: 14px; font-size: 14px; }
   .msg { margin-top: 16px; padding: 12px; border-radius: 6px; background: #eef2ff; display: none; }
   .small { font-size: 13px; color: #52606d; }
 </style>
@@ -47,7 +46,6 @@
     <button id="b" type="submit">Find my questionnaire</button>
   </form>
   <div id="msg" class="msg"></div>
-  <a class="alt" id="alt" href="#">Open the general questionnaire instead</a>
   <p class="small">This page does not save anything. Your answers are saved only when you submit the questionnaire.</p>
 </div>
 <script>
@@ -55,8 +53,6 @@
 var API_URL = 'https://script.google.com/macros/s/AKfycbx-h2C0m0Wjj0_SVuYuh_352H-vwXwizRGGiLUb8Dna5w86aqRSP2CxI_LSMm0A0MD1CQ/exec';
 // The Generic questionnaire, used when the lookup cannot be reached.
 var GENERAL_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfSOiVy_Qh9YCd_93QIrSmZEbsvgVqdzIXOcmU3kiAQCRJTnw/viewform';
-
-document.getElementById('alt').href = GENERAL_URL;
 
 function show(message, url) {
   var b = document.getElementById('b');
